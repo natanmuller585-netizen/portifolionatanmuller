@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Natan Muller — Designer UI/UX & Gráfico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#080A0F;
+  --ink2:#10141C;
+  --ink3:#181E2B;
+  --surface:#0E1219;
+  --gold:#D4A843;
+  --gold2:#F0C96A;
+  --gold3:#FDE8A8;
+  --goldglow:rgba(212,168,67,0.18);
+  --white:#FAFAF8;
+  --fog:rgba(250,250,248,0.55);
+  --fog2:rgba(250,250,248,0.08);
+  --fog3:rgba(250,250,248,0.04);
+  --border:rgba(250,250,248,0.07);
+  --border2:rgba(212,168,67,0.22);
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;
+}
+
+html{scroll-behavior:smooth;cursor:none}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--ink);
+  color:var(--white);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,opacity .2s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(212,168,67,0.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:width .35s cubic-bezier(.23,1,.32,1),
+             height .35s cubic-bezier(.23,1,.32,1),
+             transform .08s linear;
+}
+body:has(a:hover) #cursor,
+body:has(button:hover) #cursor{width:20px;height:20px;opacity:.6}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring{width:56px;height:56px}
+
+/* NOISE OVERLAY */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* NAVBAR */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:0 4vw;
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(8,10,15,0.75);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid var(--border);
+  transition:background .3s;
+}
+
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;font-weight:700;
+  color:var(--gold);letter-spacing:.06em;
+  text-decoration:none;position:relative;
+}
+.nav-logo::after{
+  content:'';position:absolute;bottom:-2px;left:0;right:0;
+  height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;
+  transition:transform .3s;
+}
+.nav-logo:hover::after{transform:scaleX(1)}
+
+.nav-tabs{
+  display:flex;gap:2px;
+  background:var(--fog3);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:4px;
+  list-style:none;
+}
+.nav-tabs li a{
+  display:block;padding:7px 20px;
+  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+  color:rgba(250,250,248,.45);
+  text-decoration:none;border-radius:100px;
+  transition:color .2s,background .2s;
+  white-space:nowrap;
+}
+.nav-tabs li a.active,
+.nav-tabs li a:hover{
+  background:var(--gold);
+  color:var(--ink);
+}
+
+.nav-hire{
+  display:flex;align-items:center;gap:8px;
+  background:transparent;border:1px solid var(--border2);
+  color:var(--gold);padding:9px 22px;border-radius:100px;
+  font-family:'Syne',sans-serif;font-size:.72rem;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+  cursor:pointer;text-decoration:none;
+  transition:background .2s,color .2s,border-color .2s,transform .15s;
+}
+.nav-hire:hover{background:var(--gold);color:var(--ink);border-color:var(--gold);transform:translateY(-1px)}
+.hire-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;flex-shrink:0;
+  animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* PAGES */
+.page{
+  display:none;min-height:100vh;
+  animation:fadeIn .5s ease forwards;
+}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ===================== HOME ===================== */
+#page-home{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:120px 4vw 80px;
+  position:relative;overflow:hidden;
+}
+
+.home-grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--border) 1px,transparent 1px),
+    linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,black 0%,transparent 100%);
+}
+
+.home-orb{
+  position:absolute;pointer-events:none;border-radius:50%;filter:blur(80px);
+}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(212,168,67,.12),transparent 70%);
+  top:-100px;right:-100px;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(212,168,67,.06),transparent 70%);
+  bottom:-50px;left:-50px;}
+
+.home-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-bottom:2.5rem;
+}
+.eyebrow-line{width:40px;height:1px;background:var(--gold)}
+.eyebrow-text{
+  font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;
+}
+
+.home-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.5rem,9vw,8rem);
+  font-weight:700;
+  line-height:.95;
+  letter-spacing:-.02em;
+  color:var(--white);
+  max-width:900px;
+  margin-bottom:2rem;
+}
+.home-title em{
+  font-style:italic;color:var(--gold);
+  font-weight:300;
+}
+.home-title .outline{
+  -webkit-text-stroke:1px rgba(250,250,248,.25);
+  color:transparent;
+}
+
+.home-sub{
+  font-size:1.05rem;color:rgba(250,250,248,.45);
+  max-width:480px;line-height:1.85;font-weight:400;
+  margin-bottom:3rem;
+}
+
+.home-actions{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:5rem}
+
+.btn-gold{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:var(--ink);
+  padding:15px 36px;border-radius:100px;
+  font-family:'Syne',sans-serif;font-size:.8rem;
+  letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  text-decoration:none;cursor:pointer;border:none;
+  transition:background .2s,transform .15s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.btn-gold::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);
+  box-shadow:0 16px 40px rgba(212,168,67,.3)}
+.btn-gold:hover::before{opacity:1}
+
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;color:rgba(250,250,248,.6);
+  padding:14px 36px;border-radius:100px;
+  border:1px solid var(--border);
+  font-family:'Syne',sans-serif;font-size:.8rem;
+  letter-spacing:.12em;text-transform:uppercase;font-weight:500;
+  text-decoration:none;cursor:pointer;
+  transition:border-color .2s,color .2s;
+}
+.btn-ghost:hover{border-color:var(--border2);color:var(--gold)}
+
+.btn-arrow{font-size:1rem;transition:transform .2s}
+.btn-gold:hover .btn-arrow{transform:translateX(4px)}
+
+.home-stats{
+  display:flex;gap:4rem;
+  padding-top:3rem;
+  border-top:1px solid var(--border);
+}
+.stat{
+}
+.stat-n{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3rem;font-weight:700;color:var(--gold);
+  line-height:1;display:block;
+}
+.stat-l{
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(250,250,248,.3);margin-top:6px;display:block;
+}
+
+.home-scroll{
+  position:absolute;bottom:40px;right:4vw;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(250,250,248,.25);
+}
+.scroll-line{width:1px;height:60px;background:linear-gradient(var(--gold),transparent);animation:scrollLine 1.8s ease-in-out infinite}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}
+  50%{transform:scaleY(1);transform-origin:top}
+  51%{transform-origin:bottom}
+  100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ===================== ABOUT ===================== */
+#page-about{padding:120px 4vw 80px}
+
+.about-layout{
+  display:grid;grid-template-columns:1fr 1fr;gap:8rem;align-items:center;
+  max-width:1200px;margin:0 auto;
+}
+
+.about-visual{position:relative}
+.about-frame{
+  aspect-ratio:3/4;background:var(--ink2);
+  border-radius:var(--r16);overflow:hidden;
+  border:1px solid var(--border);
+  position:relative;
+}
+.about-frame-inner{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 30% 20%,rgba(212,168,67,.08),transparent 60%),
+    radial-gradient(ellipse at 80% 80%,rgba(212,168,67,.05),transparent 50%);
+  display:flex;align-items:center;justify-content:center;
+}
+.about-monogram{
+  font-family:'Cormorant Garamond',serif;
+  font-size:9rem;font-weight:700;
+  color:rgba(212,168,67,.15);
+  line-height:1;
+  user-select:none;
+}
+.about-frame-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(212,168,67,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(212,168,67,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.about-tag{
+  position:absolute;bottom:-1.5rem;right:-1.5rem;
+  background:var(--gold);color:var(--ink);
+  padding:1.5rem 2rem;border-radius:var(--r12);
+  text-align:center;
+}
+.about-tag strong{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.8rem;font-weight:700;display:block;line-height:1;
+}
+.about-tag span{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;display:block;margin-top:4px}
+
+.about-content h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:700;line-height:1.1;
+  margin-bottom:1.5rem;
+}
+.about-content h2 em{font-style:italic;color:var(--gold)}
+
+.about-content p{
+  color:rgba(250,250,248,.5);line-height:1.85;
+  margin-bottom:1.25rem;font-size:.97rem;
+}
+
+.about-skills{
+  display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem;
+}
+.chip{
+  background:var(--fog3);border:1px solid var(--border);
+  color:rgba(250,250,248,.6);padding:6px 16px;
+  border-radius:100px;font-size:.75rem;font-weight:500;
+  letter-spacing:.04em;transition:border-color .2s,color .2s;
+}
+.chip:hover{border-color:var(--border2);color:var(--gold)}
+
+.section-eyebrow{
+  display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;
+}
+.section-eyebrow::before{content:'';width:32px;height:1px;background:var(--gold)}
+.section-eyebrow span{
+  font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;
+}
+
+/* ===================== SERVICES ===================== */
+#page-services{padding:120px 4vw 80px}
+.services-header{max-width:600px;margin:0 auto 5rem;text-align:center}
+.services-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,5vw,4rem);font-weight:700;line-height:1.1;
+  margin-bottom:1rem;
+}
+.services-header h2 em{font-style:italic;color:var(--gold)}
+.services-header p{color:rgba(250,250,248,.4);line-height:1.8;font-size:.95rem}
+
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:var(--r16);
+  overflow:hidden;
+  max-width:1100px;margin:0 auto;
+}
+
+.svc{
+  background:var(--ink);
+  padding:3rem 2.5rem;
+  position:relative;overflow:hidden;
+  transition:background .3s;
+  cursor:default;
+}
+.svc::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .4s cubic-bezier(.23,1,.32,1);
+}
+.svc:hover{background:var(--ink2)}
+.svc:hover::before{transform:scaleX(1)}
+
+.svc-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;font-weight:700;
+  color:rgba(212,168,67,.1);
+  line-height:1;margin-bottom:1.5rem;
+  transition:color .3s;
+}
+.svc:hover .svc-num{color:rgba(212,168,67,.2)}
+
+.svc-icon{
+  width:44px;height:44px;
+  background:rgba(212,168,67,.08);
+  border-radius:var(--r8);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.5rem;
+  transition:background .3s;
+}
+.svc:hover .svc-icon{background:rgba(212,168,67,.15)}
+.svc-icon svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+.svc-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.35rem;font-weight:600;color:var(--white);
+  margin-bottom:.75rem;
+}
+.svc-desc{font-size:.85rem;color:rgba(250,250,248,.35);line-height:1.8;font-weight:400}
+
+.services-pricing{
+  max-width:1100px;margin:3rem auto 0;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;
+}
+.price-card{
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:var(--r16);
+  padding:2.5rem;
+  position:relative;overflow:hidden;
+  transition:border-color .3s,transform .25s;
+}
+.price-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.price-card.featured{border-color:var(--gold);border-width:1.5px}
+.price-card.featured::before{
+  content:'Mais popular';
+  position:absolute;top:20px;right:20px;
+  background:var(--gold);color:var(--ink);
+  font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  padding:4px 12px;border-radius:100px;
+}
+.price-name{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:1rem}
+.price-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3rem;font-weight:700;line-height:1;color:var(--white);
+  margin-bottom:0.25rem;
+}
+.price-val sup{font-size:1.2rem;vertical-align:super;font-weight:400;color:rgba(250,250,248,.5)}
+.price-period{font-size:.8rem;color:rgba(250,250,248,.3);margin-bottom:2rem}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem}
+.price-features li{
+  font-size:.85rem;color:rgba(250,250,248,.5);
+  display:flex;align-items:center;gap:10px;
+}
+.price-features li::before{
+  content:'';width:16px;height:16px;flex-shrink:0;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='7.5' stroke='%23D4A843' stroke-opacity='.4'/%3E%3Cpath d='M5 8l2 2 4-4' stroke='%23D4A843' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
+}
+
+/* ===================== PORTFOLIO ===================== */
+#page-portfolio{padding:120px 4vw 80px}
+
+.portfolio-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:3rem;flex-wrap:wrap;gap:1rem;
+}
+.portfolio-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,5vw,3.5rem);font-weight:700;line-height:1.1;
+}
+.portfolio-header h2 em{font-style:italic;color:var(--gold)}
+
+.pf-filters{display:flex;gap:.5rem;flex-wrap:wrap}
+.pf-filter{
+  background:var(--fog3);border:1px solid var(--border);
+  color:rgba(250,250,248,.4);padding:7px 20px;
+  border-radius:100px;font-size:.72rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  font-family:'Syne',sans-serif;
+  transition:all .2s;
+}
+.pf-filter.active,.pf-filter:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+
+.pf-grid{
+  columns:2;gap:1.5rem;
+}
+.pf-item{
+  break-inside:avoid;margin-bottom:1.5rem;
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:var(--r12);overflow:hidden;
+  cursor:pointer;
+  transition:border-color .3s,transform .3s;
+  position:relative;
+}
+.pf-item:hover{border-color:var(--border2);transform:scale(1.01)}
+.pf-item:nth-child(odd){margin-top:0}
+.pf-item:nth-child(even){margin-top:2rem}
+
+.pf-thumb{
+  width:100%;display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:600;color:rgba(250,250,248,.2);
+  position:relative;overflow:hidden;
+}
+.pf-thumb.h1{height:260px;background:linear-gradient(135deg,#0D1B2A,#1A2E42)}
+.pf-thumb.h2{height:320px;background:linear-gradient(135deg,#0F1F0F,#1A3A1A)}
+.pf-thumb.h3{height:280px;background:linear-gradient(135deg,#1F0F0F,#3A1A1A)}
+.pf-thumb.h4{height:340px;background:linear-gradient(135deg,#0F0F1F,#1A1A3A)}
+.pf-thumb.h5{height:290px;background:linear-gradient(135deg,#1F1A0F,#3A2E1A)}
+.pf-thumb.h6{height:260px;background:linear-gradient(135deg,#0F1F1A,#1A3A35)}
+
+.pf-thumb-pattern{
+  position:absolute;inset:0;opacity:.4;
+  background-image:radial-gradient(circle at 25% 25%,rgba(212,168,67,.15) 0%,transparent 50%),
+    radial-gradient(circle at 75% 75%,rgba(212,168,67,.08) 0%,transparent 50%);
+}
+.pf-thumb-text{position:relative;z-index:1;text-align:center;padding:1.5rem}
+
+.pf-overlay{
+  position:absolute;inset:0;
+  background:rgba(8,10,15,.85);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .3s;
+}
+.pf-item:hover .pf-overlay{opacity:1}
+.pf-overlay-icon{
+  width:56px;height:56px;border-radius:50%;
+  border:1px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;color:var(--gold);
+}
+
+.pf-info{padding:1.5rem}
+.pf-cat{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600;display:block;margin-bottom:.4rem}
+.pf-name{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:600;color:var(--white);margin-bottom:.4rem}
+.pf-desc{font-size:.82rem;color:rgba(250,250,248,.35);line-height:1.7}
+
+/* ===================== TESTIMONIALS ===================== */
+#page-testimonials{padding:120px 4vw 80px}
+.testi-header{text-align:center;max-width:600px;margin:0 auto 5rem}
+.testi-header h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,5vw,4rem);font-weight:700;margin-bottom:1rem;
+}
+.testi-header h2 em{font-style:italic;color:var(--gold)}
+.testi-header p{color:rgba(250,250,248,.35);line-height:1.8;font-size:.95rem}
+
+.testi-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;
+  max-width:1100px;margin:0 auto 5rem;
+}
+.testi-card{
+  background:var(--ink2);
+  border:1px solid var(--border);border-radius:var(--r16);
+  padding:2.5rem;position:relative;
+  transition:border-color .3s,transform .25s;
+}
+.testi-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.testi-card.big{grid-column:span 2}
+
+.testi-quote{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;line-height:.6;color:var(--gold);
+  opacity:.3;margin-bottom:1rem;user-select:none;
+}
+.testi-text{
+  font-size:.95rem;color:rgba(250,250,248,.6);
+  line-height:1.85;font-style:italic;
+  font-family:'Cormorant Garamond',serif;
+  font-weight:400;margin-bottom:2rem;
+}
+.testi-author{display:flex;align-items:center;gap:.875rem}
+.testi-av{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--gold);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;flex-shrink:0;
+}
+.testi-name{font-size:.9rem;color:var(--white);font-weight:600;display:block;line-height:1.2}
+.testi-role{font-size:.75rem;color:rgba(250,250,248,.3);display:block;margin-top:2px}
+.testi-stars{color:var(--gold);font-size:.8rem;letter-spacing:.06em;margin-bottom:1.5rem}
+
+.testi-logos{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;gap:4rem;
+  padding:3rem 0;
+  border-top:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.testi-logo-item{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;font-weight:600;
+  color:rgba(250,250,248,.15);
+  letter-spacing:.06em;
+  transition:color .2s;
+  cursor:default;
+}
+.testi-logo-item:hover{color:rgba(250,250,248,.35)}
+
+/* ===================== CONTACT ===================== */
+#page-contact{padding:120px 4vw 80px}
+.contact-layout{
+  display:grid;grid-template-columns:1fr 1.4fr;
+  gap:8rem;align-items:start;
+  max-width:1100px;margin:0 auto;
+}
+.contact-left h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,4vw,3.5rem);font-weight:700;line-height:1.1;
+  margin-bottom:1.5rem;
+}
+.contact-left h2 em{font-style:italic;color:var(--gold)}
+.contact-left p{color:rgba(250,250,248,.4);line-height:1.85;margin-bottom:2.5rem;font-size:.97rem}
+
+.contact-links{display:flex;flex-direction:column;gap:1rem;margin-bottom:3rem}
+.contact-link{
+  display:flex;align-items:center;gap:.875rem;
+  color:rgba(250,250,248,.5);font-size:.9rem;
+  text-decoration:none;
+  transition:color .2s;
+  padding:.5rem 0;
+  border-bottom:1px solid var(--border);
+}
+.contact-link:hover{color:var(--gold)}
+.contact-link svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+.avail-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(74,222,128,.08);
+  border:1px solid rgba(74,222,128,.2);
+  color:rgba(74,222,128,.8);
+  padding:8px 18px;border-radius:100px;
+  font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+}
+
+.contact-form{
+  background:var(--ink2);
+  border:1px solid var(--border);
+  border-radius:var(--r16);
+  padding:3rem;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fgroup{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+.fgroup label{
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(250,250,248,.3);font-weight:600;
+}
+.fgroup input,
+.fgroup textarea,
+.fgroup select{
+  background:var(--ink3);
+  border:1px solid var(--border);
+  border-radius:var(--r8);
+  padding:13px 16px;
+  font-family:'Syne',sans-serif;
+  font-size:.88rem;color:var(--white);
+  outline:none;
+  transition:border-color .2s,background .2s;
+  -webkit-appearance:none;
+  resize:none;
+}
+.fgroup input:focus,
+.fgroup textarea:focus,
+.fgroup select:focus{
+  border-color:var(--gold);
+  background:rgba(212,168,67,.04);
+}
+.fgroup input::placeholder,
+.fgroup textarea::placeholder{color:rgba(250,250,248,.2)}
+.fgroup textarea{height:140px}
+.fgroup select option{background:var(--ink2);color:var(--white)}
+
+.form-submit{
+  width:100%;background:var(--gold);color:var(--ink);
+  border:none;padding:16px;border-radius:var(--r8);
+  font-family:'Syne',sans-serif;font-size:.8rem;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  cursor:pointer;margin-top:.5rem;
+  transition:background .2s,transform .15s;
+}
+.form-submit:hover{background:var(--gold2);transform:translateY(-1px)}
+.form-success{
+  display:none;
+  background:rgba(74,222,128,.08);
+  border:1px solid rgba(74,222,128,.2);
+  border-radius:var(--r8);
+  padding:1rem 1.25rem;
+  color:rgba(74,222,128,.9);
+  font-size:.85rem;margin-top:.75rem;
+}
+
+/* FOOTER */
+footer{
+  padding:3rem 4vw;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;font-weight:700;color:var(--gold);
+  text-decoration:none;
+}
+.footer-copy{font-size:.75rem;color:rgba(250,250,248,.2)}
+.footer-socials{display:flex;gap:1rem}
+.footer-socials a{
+  font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(250,250,248,.25);text-decoration:none;
+  transition:color .2s;
+}
+.footer-socials a:hover{color:var(--gold)}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* MOBILE */
+@media(max-width:900px){
+  nav{padding:0 1.25rem}
+  .nav-tabs{display:none}
+  .nav-hire{display:none}
+  .mobile-menu-btn{display:flex}
+  .about-layout{grid-template-columns:1fr;gap:3rem}
+  .about-tag{display:none}
+  .services-grid{grid-template-columns:1fr;}
+  .services-pricing{grid-template-columns:1fr}
+  .pf-grid{columns:1}
+  .pf-item:nth-child(even){margin-top:0}
+  .testi-grid{grid-template-columns:1fr}
+  .testi-card.big{grid-column:span 1}
+  .contact-layout{grid-template-columns:1fr;gap:3rem}
+  .contact-form{padding:2rem 1.5rem}
+  .form-row{grid-template-columns:1fr}
+  .home-stats{gap:2rem}
+  footer{flex-direction:column;text-align:center}
+}
+@media(max-width:600px){
+  .home-title{font-size:3rem}
+  section,#page-home,#page-about,#page-services,#page-portfolio,#page-testimonials,#page-contact{padding:100px 1.25rem 60px}
+}
+
+/* MOBILE NAV */
+.mobile-menu-btn{
+  display:none;
+  background:none;border:1px solid var(--border);
+  color:var(--white);padding:7px 12px;border-radius:var(--r4);cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+}
+.mobile-nav{
+  display:none;position:fixed;inset:0;z-index:490;
+  background:rgba(8,10,15,.97);backdrop-filter:blur(24px);
+  flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+  padding:2rem;
+}
+.mobile-nav.open{display:flex}
+.mobile-nav a{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;font-weight:700;color:rgba(250,250,248,.6);
+  text-decoration:none;transition:color .2s;
+}
+.mobile-nav a:hover{color:var(--gold)}
+.mobile-nav-close{
+  position:absolute;top:24px;right:24px;
+  background:none;border:none;color:rgba(250,250,248,.4);
+  font-size:1.5rem;cursor:pointer;transition:color .2s;
+}
+.mobile-nav-close:hover{color:var(--white)}
+@media(max-width:900px){.mobile-menu-btn{display:flex}}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <button class="mobile-nav-close" onclick="closeMobileNav()">✕</button>
+  <a href="#" onclick="showPage('home');closeMobileNav()">Início</a>
+  <a href="#" onclick="showPage('about');closeMobileNav()">Sobre</a>
+  <a href="#" onclick="showPage('services');closeMobileNav()">Serviços</a>
+  <a href="#" onclick="showPage('portfolio');closeMobileNav()">Portfólio</a>
+  <a href="#" onclick="showPage('testimonials');closeMobileNav()">Clientes</a>
+  <a href="#" onclick="showPage('contact');closeMobileNav()">Contato</a>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo" onclick="showPage('home');return false">Natan Muller.</a>
+  <ul class="nav-tabs">
+    <li><a href="#" class="active" data-page="home" onclick="showPage('home');return false">Início</a></li>
+    <li><a href="#" data-page="about" onclick="showPage('about');return false">Sobre</a></li>
+    <li><a href="#" data-page="services" onclick="showPage('services');return false">Serviços</a></li>
+    <li><a href="#" data-page="portfolio" onclick="showPage('portfolio');return false">Portfólio</a></li>
+    <li><a href="#" data-page="testimonials" onclick="showPage('testimonials');return false">Clientes</a></li>
+  </ul>
+  <a href="#" class="nav-hire" onclick="showPage('contact');return false">
+    <span class="hire-dot"></span>Disponível
+  </a>
+  <button class="mobile-menu-btn" onclick="document.getElementById('mobile-nav').classList.add('open')">Menu</button>
+</nav>
+
+<!-- ========== HOME ========== -->
+<div class="page active" id="page-home">
+  <div class="home-grid-bg"></div>
+  <div class="orb1 home-orb"></div>
+  <div class="orb2 home-orb"></div>
+  <div style="position:relative;z-index:2">
+    <div class="home-eyebrow reveal">
+      <span class="eyebrow-line"></span>
+      <span class="eyebrow-text">Designer UI/UX &amp; Gráfico · Freelancer</span>
+    </div>
+    <h1 class="home-title reveal reveal-delay-1">
+      Design que<br>
+      <em>transforma</em><br>
+      <span class="outline">marcas</span>
+    </h1>
+    <p class="home-sub reveal reveal-delay-2">
+      Criando interfaces digitais e identidades visuais que conectam pessoas às marcas de forma intuitiva, elegante e memorável.
+    </p>
+    <div class="home-actions reveal reveal-delay-3">
+      <a href="#" class="btn-gold" onclick="showPage('portfolio');return false">
+        Ver Portfólio <span class="btn-arrow">→</span>
+      </a>
+      <a href="#" class="btn-ghost" onclick="showPage('contact');return false">
+        Iniciar projeto
+      </a>
+    </div>
+    <div class="home-stats reveal reveal-delay-4">
+      <div class="stat">
+        <span class="stat-n">80+</span>
+        <span class="stat-l">Projetos entregues</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n">5+</span>
+        <span class="stat-l">Anos de mercado</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n">98%</span>
+        <span class="stat-l">Satisfação</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n">30+</span>
+        <span class="stat-l">Clientes ativos</span>
+      </div>
+    </div>
+  </div>
+  <div class="home-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</div>
+
+<!-- ========== ABOUT ========== -->
+<div class="page" id="page-about">
+  <div class="about-layout">
+    <div class="about-visual reveal">
+      <div class="about-frame">
+        <div class="about-frame-grid"></div>
+        <div class="about-frame-inner">
+          <span class="about-monogram">NM</span>
+        </div>
+      </div>
+      <div class="about-tag">
+        <strong>5+</strong>
+        <span>Anos de<br>Mercado</span>
+      </div>
+    </div>
+    <div class="about-content">
+      <div class="section-eyebrow reveal"><span>Sobre mim</span></div>
+      <h2 class="reveal reveal-delay-1">Design com<br><em>propósito</em> e precisão</h2>
+      <p class="reveal reveal-delay-2">Olá! Sou Natan, designer gráfico e UI/UX freelancer com mais de 5 anos criando soluções visuais para startups, agências e empresas em todo o Brasil e no exterior.</p>
+      <p class="reveal reveal-delay-2">Meu processo une pesquisa estratégica, sensibilidade estética e atenção obsessiva aos detalhes — do briefing à entrega final. Acredito que bom design não é apenas bonito: ele resolve problemas reais e cria resultados mensuráveis.</p>
+      <p class="reveal reveal-delay-3">Trabalho de forma 100% remota, com comunicação clara, prazos respeitados e revisões ilimitadas até a sua satisfação total.</p>
+      <div class="about-skills reveal reveal-delay-3">
+        <span class="chip">UI Design</span>
+        <span class="chip">UX Research</span>
+        <span class="chip">Branding</span>
+        <span class="chip">Figma</span>
+        <span class="chip">Adobe Illustrator</span>
+        <span class="chip">Photoshop</span>
+        <span class="chip">After Effects</span>
+        <span class="chip">Design System</span>
+        <span class="chip">Prototipagem</span>
+        <span class="chip">Motion Design</span>
+        <span class="chip">Tipografia</span>
+        <span class="chip">Grid Editorial</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SERVICES ========== -->
+<div class="page" id="page-services">
+  <div class="services-header reveal">
+    <div class="section-eyebrow" style="justify-content:center"><span>Serviços</span></div>
+    <h2>O que posso fazer<br><em>por você</em></h2>
+    <p>Soluções completas de design para sua marca se destacar no digital e no impresso.</p>
+  </div>
+  <div class="services-grid">
+    <div class="svc reveal">
+      <div class="svc-num">01</div>
+      <div class="svc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <div class="svc-title">UI Design</div>
+      <p class="svc-desc">Interfaces digitais precisas para web e mobile. Cada pixel no lugar certo, cada interação pensada para o usuário.</p>
+    </div>
+    <div class="svc reveal reveal-delay-1">
+      <div class="svc-num">02</div>
+      <div class="svc-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+      <div class="svc-title">UX Research</div>
+      <p class="svc-desc">Pesquisa com usuários, jornadas, testes de usabilidade e análise de dados para embasar cada decisão de design.</p>
+    </div>
+    <div class="svc reveal reveal-delay-2">
+      <div class="svc-num">03</div>
+      <div class="svc-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="svc-title">Identidade Visual</div>
+      <p class="svc-desc">Marcas completas: logotipo, paleta, tipografia, manual e todas as aplicações para construir presença sólida.</p>
+    </div>
+    <div class="svc reveal reveal-delay-1">
+      <div class="svc-num">04</div>
+      <div class="svc-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+      <div class="svc-title">Design System</div>
+      <p class="svc-desc">Bibliotecas de componentes no Figma que escalam com seu produto e garantem consistência total na equipe.</p>
+    </div>
+    <div class="svc reveal reveal-delay-2">
+      <div class="svc-num">05</div>
+      <div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="svc-title">Design Editorial</div>
+      <p class="svc-desc">Catálogos, revistas, livros, relatórios anuais e qualquer material impresso com grid tipográfico refinado.</p>
+    </div>
+    <div class="svc reveal reveal-delay-3">
+      <div class="svc-num">06</div>
+      <div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></div>
+      <div class="svc-title">Social Media</div>
+      <p class="svc-desc">Pacotes visuais, templates e identidade consistente para todas as redes sociais da sua marca.</p>
+    </div>
+  </div>
+  <div class="services-pricing">
+    <div class="price-card reveal">
+      <div class="price-name">Essencial</div>
+      <div class="price-val"><sup>R$</sup>1.500</div>
+      <div class="price-period">por projeto</div>
+      <ul class="price-features">
+        <li>Identidade visual básica</li>
+        <li>Logo + variações</li>
+        <li>Paleta e tipografia</li>
+        <li>2 revisões inclusas</li>
+        <li>Entrega em 7 dias</li>
+      </ul>
+      <a href="#" class="btn-ghost" onclick="showPage('contact');return false" style="display:inline-block;padding:12px 24px;font-size:.75rem">Solicitar</a>
+    </div>
+    <div class="price-card featured reveal reveal-delay-1">
+      <div class="price-name">Profissional</div>
+      <div class="price-val"><sup>R$</sup>3.800</div>
+      <div class="price-period">por projeto</div>
+      <ul class="price-features">
+        <li>Branding completo</li>
+        <li>UI Design (até 10 telas)</li>
+        <li>Manual de marca</li>
+        <li>Revisões ilimitadas</li>
+        <li>Entrega em 14 dias</li>
+      </ul>
+      <a href="#" class="btn-gold" onclick="showPage('contact');return false" style="display:inline-block;padding:12px 24px;font-size:.75rem">Solicitar</a>
+    </div>
+    <div class="price-card reveal reveal-delay-2">
+      <div class="price-name">Premium</div>
+      <div class="price-val"><sup>R$</sup>7.500</div>
+      <div class="price-period">por projeto</div>
+      <ul class="price-features">
+        <li>Branding + UI/UX completo</li>
+        <li>Design System no Figma</li>
+        <li>Motion design</li>
+        <li>Suporte 60 dias</li>
+        <li>Prazo a combinar</li>
+      </ul>
+      <a href="#" class="btn-ghost" onclick="showPage('contact');return false" style="display:inline-block;padding:12px 24px;font-size:.75rem">Solicitar</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PORTFOLIO ========== -->
+<div class="page" id="page-portfolio">
+  <div class="portfolio-header reveal">
+    <h2>Projetos<br><em>selecionados</em></h2>
+    <div class="pf-filters">
+      <button class="pf-filter active" onclick="filterPF('all',this)">Todos</button>
+      <button class="pf-filter" onclick="filterPF('ui',this)">UI/UX</button>
+      <button class="pf-filter" onclick="filterPF('brand',this)">Branding</button>
+      <button class="pf-filter" onclick="filterPF('print',this)">Impresso</button>
+    </div>
+  </div>
+  <div class="pf-grid" id="pf-grid">
+    <div class="pf-item reveal" data-cat="ui">
+      <div class="pf-thumb h1">
+        <div class="pf-thumb-pattern"></div>
+        <div class="pf-thumb-text">Dashboard · Financeiro</div>
+        <div class="pf-overlay"><div class="pf-overlay-icon">↗</div></div>
+      </div>
+      <div class="pf-info">
+        <span class="pf-cat">UI Design · Web App</span>
+        <div class="pf-name">FinTrack Dashboard</div>
+        <p class="pf-desc">Redesign completo do painel financeiro. Métricas de retenção aumentaram 40% após o lançamento.</p>
+      </div>
+    </div>
+    <div class="pf-item reveal reveal-delay-1" data-cat="brand">
+      <div class="pf-thumb h2">
+        <div class="pf-thumb-pattern"></div>
+        <div class="pf-thumb-text">Branding · Orgânico</div>
+        <div class="pf-overlay"><div class="pf-overlay-icon">↗</div></div>
+      </div>
+      <div class="pf-info">
+        <span class="pf-cat">Identidade Visual</span>
+        <div class="pf-name">Natura Orgânicos</div>
+        <p class="pf-desc">Marca completa para linha premium de alimentos naturais. Do logo ao packaging.</p>
+      </div>
+    </div>
+    <div class="pf-item reveal" data-cat="ui">
+      <div class="pf-thumb h3">
+        <div class="pf-thumb-pattern"></div>
+        <div class="pf-thumb-text">Mobile · E-commerce</div>
+        <div class="pf-overlay"><div class="pf-overlay-icon">↗</div></div>
+      </div>
+      <div class="pf-info">
+        <span class="pf-cat">UX/UI · iOS &amp; Android</span>
+        <div class="pf-name">Moda Carioca App</div>
+        <p class="pf-desc">Experiência de compra reimaginada — pesquisa, curadoria e checkout em 3 passos.</p>
+      </div>
+    </div>
+    <div class="pf-item reveal reveal-delay-1" data-cat="brand">
+      <div class="pf-thumb h4">
+        <div class="pf-thumb-pattern"></div>
+        <div class="pf-thumb-text">Rebranding · Corporativo</div>
+        <div class="pf-overlay"><div class="pf-overlay-icon">↗</div></div>
+      </div>
+      <div class="pf-info">
+        <span class="pf-cat">Branding · Reposicionamento</span>
+        <div class="pf-name">Conecta Corretora</div>
+        <p class="pf-desc">Reposicionamento visual completo para corretora de seguros entrar no mercado digital.</p>
+      </div>
+    </div>
+    <div class="pf-item reveal" data-cat="print">
+      <div class="pf-thumb h5">
+        <div class="pf-thumb-pattern"></div>
+        <div class="pf-thumb-text">Editorial · 64 páginas</div>
+        <div class="pf-overlay"><div class="pf-overlay-icon">↗</div></div>
+      </div>
+      <div class="pf-info">
+        <span class="pf-cat">Design Editorial · Impresso</span>
+        <div class="pf-name">Catálogo Studio ARQ</div>
+        <p class="pf-desc">Editorial de 64 páginas para escritório de arquitetura premiado. Grid tipográfico refinado.</p>
+      </div>
+    </div>
+    <div class="pf-item reveal reveal-delay-1" data-cat="ui">
+      <div class="pf-thumb h6">
+        <div class="pf-thumb-pattern"></div>
+        <div class="pf-thumb-text">Design System · SaaS</div>
+        <div class="pf-overlay"><div class="pf-overlay-icon">↗</div></div>
+      </div>
+      <div class="pf-info">
+        <span class="pf-cat">Design System · Figma</span>
+        <div class="pf-name">Nexus Component Library</div>
+        <p class="pf-desc">Biblioteca de 120+ componentes para plataforma SaaS de gestão. Adotada por 8 devs.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TESTIMONIALS ========== -->
+<div class="page" id="page-testimonials">
+  <div class="testi-header reveal">
+    <div class="section-eyebrow" style="justify-content:center"><span>Depoimentos</span></div>
+    <h2>O que dizem<br><em>os clientes</em></h2>
+    <p>Resultados reais de quem apostou no poder do bom design.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card big reveal">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Honestamente? A gente estava com o pé atrás no começo — já tínhamos tido experiências ruins com outros designers. Mas o Natan mudou isso completamente. Ele fez perguntas que nenhum outro tinha feito, entendeu o que a nossa marca precisava comunicar de verdade, e entregou algo que a gente nem imaginava ser possível. Clientes novos comentam sobre o visual toda semana.</p>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-author">
+        <div class="testi-av">RC</div>
+        <div>
+          <span class="testi-name">Renata Cavalcanti</span>
+          <span class="testi-role">CEO — Natura Orgânicos · São Paulo, SP</span>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">A gente tava perdendo usuários na tela principal e não sabia bem por quê. O Natan identificou o problema em dois dias de análise, redesenhou o fluxo inteiro e, cara, foi impressionante. Em dois meses a retenção subiu 40%. Simples assim. Não é hype, é dado real.</p>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-author">
+        <div class="testi-av">FM</div>
+        <div>
+          <span class="testi-name">Felipe Moreira</span>
+          <span class="testi-role">CTO — FinTrack · Curitiba, PR</span>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">O que me conquistou mesmo não foi só o resultado final — foi o processo. O Natan explica cada decisão, responde rápido, não some no meio do projeto e entrega no prazo combinado. Parece óbvio, mas é raro. Já são 4 projetos juntos e vem mais por aí.</p>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-author">
+        <div class="testi-av">LP</div>
+        <div>
+          <span class="testi-name">Larissa Pinheiro</span>
+          <span class="testi-role">Diretora de Marketing — Conecta</span>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Nossa equipe de dev vivia reclamando de inconsistência no produto. Cada tela parecia ter sido feita por uma pessoa diferente. O Natan organizou tudo num Design System que hoje é referência pra toda a empresa. O tempo de entrega de novas features caiu pela metade. Ele basicamente resolveu um problema que a gente achava que era de engenharia.</p>
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-author">
+        <div class="testi-av">BN</div>
+        <div>
+          <span class="testi-name">Bruno Neves</span>
+          <span class="testi-role">Head de Produto — Nexus SaaS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="testi-logos reveal">
+    <span class="testi-logo-item">FinTrack</span>
+    <span class="testi-logo-item">Natura</span>
+    <span class="testi-logo-item">Conecta</span>
+    <span class="testi-logo-item">Studio ARQ</span>
+    <span class="testi-logo-item">Nexus</span>
+    <span class="testi-logo-item">ModaCarioca</span>
+  </div>
+</div>
+
+<!-- ========== CONTACT ========== -->
+<div class="page" id="page-contact">
+  <div class="contact-layout">
+    <div class="contact-left">
+      <div class="section-eyebrow reveal"><span>Contato</span></div>
+      <h2 class="reveal reveal-delay-1">Vamos criar algo<br><em>incrível</em> juntos?</h2>
+      <p class="reveal reveal-delay-2">Estou disponível para novos projetos, parcerias e colaborações. Descreva seu desafio e receba uma proposta em até 24 horas.</p>
+      <div class="contact-links reveal reveal-delay-2">
+        <a href="mailto:contato@natanmuller.design" class="contact-link">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          contato@natanmuller.design
+        </a>
+        <a href="tel:+5541999999999" class="contact-link">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9c1.91 3.26 4.65 6 7.91 7.91l1.36-1.36a2 2 0 0 1 2.11-.45c.9.36 1.85.6 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          +55 (41) 9 9999-9999
+        </a>
+        <a href="#" class="contact-link">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Curitiba, PR — Brasil · Remoto Worldwide
+        </a>
+      </div>
+      <div class="avail-badge reveal reveal-delay-3">
+        <span style="width:7px;height:7px;border-radius:50%;background:#4ade80;display:inline-block;animation:blink 1.8s ease-in-out infinite"></span>
+        Disponível para novos projetos
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-2">
+      <form onsubmit="submitForm(event)">
+        <div class="form-row">
+          <div class="fgroup">
+            <label>Nome</label>
+            <input type="text" placeholder="Seu nome completo" required>
+          </div>
+          <div class="fgroup">
+            <label>E-mail</label>
+            <input type="email" placeholder="seu@email.com" required>
+          </div>
+        </div>
+        <div class="fgroup">
+          <label>Tipo de projeto</label>
+          <select required>
+            <option value="">Selecione...</option>
+            <option>UI/UX Design</option>
+            <option>Identidade Visual / Branding</option>
+            <option>Design System</option>
+            <option>Material Impresso / Editorial</option>
+            <option>Social Media</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Orçamento estimado</label>
+          <select>
+            <option value="">Prefiro não informar</option>
+            <option>Até R$ 2.000</option>
+            <option>R$ 2.000 – R$ 5.000</option>
+            <option>R$ 5.000 – R$ 10.000</option>
+            <option>Acima de R$ 10.000</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Mensagem</label>
+          <textarea placeholder="Conte sobre seu projeto, objetivos, prazo e qualquer detalhe relevante..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Enviar mensagem →</button>
+        <div class="form-success" id="form-success">
+          ✓ Mensagem enviada com sucesso! Responderei em até 24 horas.
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a href="#" class="footer-logo" onclick="showPage('home');return false">Natan Muller.</a>
+  <p class="footer-copy">© 2025 Natan Muller · Designer UI/UX &amp; Gráfico</p>
+  <div class="footer-socials">
+    <a href="#">Behance</a>
+    <a href="#">LinkedIn</a>
+    <a href="#">Instagram</a>
+    <a href="#">Dribbble</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+
+// PAGE NAV
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tabs a').forEach(a=>{
+    a.classList.toggle('active', a.dataset.page===id);
+  });
+  window.scrollTo(0,0);
+  setTimeout(()=>initReveal(),50);
+}
+
+// SCROLL REVEAL
+function initReveal(){
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); obs.unobserve(e.target); } });
+  },{threshold:.1});
+  document.querySelectorAll('.page.active .reveal:not(.show)').forEach(el=>obs.observe(el));
+}
+
+// Initial reveal
+setTimeout(initReveal, 100);
+
+// PORTFOLIO FILTER
+function filterPF(cat, btn){
+  document.querySelectorAll('.pf-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.pf-item').forEach(item=>{
+    item.style.display = (cat==='all'||item.dataset.cat===cat) ? '' : 'none';
+  });
+}
+
+// FORM
+function submitForm(e){
+  e.preventDefault();
+  const s=document.getElementById('form-success');
+  s.style.display='block';
+  e.target.querySelector('.form-submit').textContent='Enviado ✓';
+  e.target.querySelector('.form-submit').style.background='#166534';
+  e.target.querySelector('.form-submit').disabled=true;
+}
+
+function closeMobileNav(){
+  document.getElementById('mobile-nav').classList.remove('open');
+}
+</script>
+</body>
+</html>
